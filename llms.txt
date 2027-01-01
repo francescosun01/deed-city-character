@@ -31,9 +31,9 @@ The project is provided as is, with no promise of support, ongoing maintenance o
 
 
 <!-- deedcity-character:begin -->
-## Component 0.1.0-preview.8
+## Component 0.1.0-preview.9
 
-More natural seated hip and hand contact on the female model. The men's swim trunks have a shaped front panel. Same rig and public API.
+Both characters shift their weight as they turn and walk, with softer steps and coordinated arm swing. Their hands clear the hips. The seated female character keeps her elbows clear with a more localized elbow fold and rests her palms and fingers on her thighs.
 
 [Demo](https://deedcity.com/character-lab/) · [Installation](https://github.com/francescosun01/deed-city-character/blob/main/INTEGRATION.md) · [Changelog](https://github.com/francescosun01/deed-city-character/blob/main/CHANGELOG.md) · [Rights](https://github.com/francescosun01/deed-city-character/blob/main/MODELS.md)
 <!-- deedcity-character:end -->

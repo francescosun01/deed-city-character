@@ -40,3 +40,7 @@ The short haircut now covers the scalp at the nape in rear and three-quarter vie
 ## 0.1.0-preview.8
 
 More natural seated hip and hand contact on the female model. The men's swim trunks have a shaped front panel. Same rig and public API.
+
+## 0.1.0-preview.9
+
+Both characters shift their weight as they turn and walk, with softer steps and coordinated arm swing. Their hands clear the hips. The seated female character keeps her elbows clear with a more localized elbow fold and rests her palms and fingers on her thighs.
