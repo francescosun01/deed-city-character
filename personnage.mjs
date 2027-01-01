@@ -1,6 +1,6 @@
 import {peauBase,lier} from './character-core.js';
 import * as T from 'three';
-export const version='0.1.0-preview.6';
+export const version='0.1.0-preview.7';
 const types={Float32Array,Uint16Array,Int16Array};
 const bases=['homme','femme'];
 const fini=Number.isFinite;

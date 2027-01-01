@@ -32,3 +32,7 @@ Use the new repository address and checkout directory in both installation guide
 ## 0.1.0-preview.6
 
 First public preview of the component. Each adult swimwear model includes its base hairstyle (short hair or a bun), 29 joints and a 29-second animation loop. The demo and the standalone example use the same two models. The code and documentation are MIT licensed. The models, including their two hairstyles, rigs and sampled animation data, are under CC BY 4.0. See MODELS.md for attribution. Earlier preview numbers were internal builds.
+
+## 0.1.0-preview.7
+
+The short haircut now covers the scalp at the nape in rear and three-quarter views. The body, skeleton, animations, bun and API are unchanged.
