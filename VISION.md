@@ -16,7 +16,7 @@ Make an open, free, reusable and evolving base that developers and coding assist
 
 ## Scope boundary
 
-The public character foundation consists of male and female base characters in swimwear, their compatible articulation, morphologies and animations. The proprietary game world, missions, economy, catalog of clothes and hairstyles, branding and other game systems remain separate.
+The public character foundation consists of male and female base characters in swimwear with short hair and a bun respectively, their compatible articulation, morphologies and animations. The proprietary game world, missions, economy, catalog of clothes and hairstyles, branding and other game systems remain separate.
 
 ## A living collaboration
 
@@ -25,3 +25,10 @@ The project welcomes contributions that improve the visual quality and performan
 ## Release gate
 
 Before public release, validate the character against the desired visual quality, verify that the standalone component runs independently, measure mobile performance, audit rights and secrets, and verify that approved source and each asset can be distributed under its stated license. The code license is MIT; third-party assets retain their own terms. Deed City is the first consumer and demonstration of the foundation, not a dependency for others.
+
+
+<!-- deedcity-character:begin -->
+## Scope
+
+Two adult swimwear bases and compatible developer-defined extensions. The approved original code is MIT. The two swimwear characters, including rigs and animations, are under [CC BY 4.0](MODELS.md). Improvement is an ambition, with no commitment to maintenance, support or future delivery.
+<!-- deedcity-character:end -->

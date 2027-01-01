@@ -1,6 +1,6 @@
 # Contributing
 
-Deed City Character aims to become a reusable character foundation developed with the community. The repository is currently a development preview; contributions to the documentation are welcome, and runtime contributions will be possible once the character source has been released.
+Contributions to the documentation and the two character models are welcome. Propose one improvement at a time. Include a reproducible test and check both characters before opening a pull request.
 
 ## Useful contributions
 
@@ -16,3 +16,10 @@ Describe the problem, your approach and the expected impact. Keep each contribut
 Respect the project boundary: do not include proprietary Deed City assets, unlicensed third-party content, or personal credentials. Declare the origin and license of any code, data or assets you propose. Wait for the maintainer's review before integrating changes into the main branch.
 
 The main branch should remain a working base. Original documentation and approved source use [MIT](LICENSE); third-party assets retain their own license terms and must be reviewed separately. Contributions are reviewed at the maintainer's discretion; there is no promise of support, ongoing maintenance, acceptance or future releases.
+
+
+<!-- deedcity-character:begin -->
+## Before proposing a change
+
+Follow [the compatibility contract](INTEGRATION.md). Run npm test and npm run build on a clean checkout. Include provenance and terms for new files. Do not include private catalogs, game assets or logos. The approved source is MIT. Credit “Deed City Character by Francesco Sun” is welcome. No support, maintenance or future delivery is promised.
+<!-- deedcity-character:end -->

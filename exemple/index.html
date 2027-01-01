@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deed City Character · Exemple</title>
+<style>
+  body{margin:0;color:#142942;font:16px system-ui}
+  main{height:100vh;height:100dvh;display:grid;grid-template-rows:1fr auto;justify-items:center}
+  figure{margin:0;width:100%;position:relative}
+  canvas{position:absolute;width:100%;height:100%;touch-action:pan-y}
+  form{padding:10px 0 max(12px,env(safe-area-inset-bottom));display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+  button,select{padding:10px;font:inherit;border:1px solid #8094aa;color:inherit;background:white;border-radius:12px}
+  button{font-weight:bold;background:#ffcd35;border-color:#ffcd35}
+</style>
+<main><figure></figure>
+<form><select aria-label="Personnage"><option value="homme">Homme</option><option value="femme">Femme</option></select>
+<button type="button" disabled>Lecture</button><output aria-live="polite"></output></form></main>
+<script type="importmap">{"imports":{"three":"../vendor/three.module.js"}}</script>
+<script type="module">
+import * as T from 'three';
+import {charger} from '../personnage.mjs';
+const scene=new T.Scene(),camera=new T.PerspectiveCamera(33,1,.05,30);
+const rendu=new T.WebGLRenderer({antialias:true});
+const cible=document.querySelector('figure'),modele=document.querySelector('select');
+const bouton=document.querySelector('button'),message=document.querySelector('output');
+rendu.setClearColor(0xffffff);rendu.setPixelRatio(Math.min(2,devicePixelRatio));
+cible.append(rendu.domElement);
+const lumiere=new T.DirectionalLight(0xfff6eb,2.1);
+lumiere.position.set(-2,4,4);
+scene.add(lumiere,new T.HemisphereLight(0xfffaff,0xffeee0,1.9));
+let acteur,lecture=false,depart=0,t=10.5,angle=.16;
+function montrer(){
+  if(!acteur)return;
+  acteur.animer(t);
+  acteur.objet.rotation.y=angle;
+  rendu.render(scene,camera);
+}
+function redimensionner(){
+  const {clientWidth:w,clientHeight:h}=cible;
+  rendu.setSize(w,h,false);camera.aspect=w/h;
+  camera.position.set(0,.89,Math.max(3.35,1.75/camera.aspect));
+  camera.updateProjectionMatrix();montrer();
+}
+function jouer(oui){
+  lecture=oui;bouton.textContent=oui?'Pause':'Lecture';
+  depart=performance.now()/1000-t;
+  rendu.setAnimationLoop(oui?ms=>{t=ms/1000-depart;montrer()}:null);
+}
+async function ouvrir(){
+  jouer(false);modele.disabled=bouton.disabled=true;message.value='…';
+  acteur?.liberer();acteur=null;rendu.clear();t=10.5;
+  try{
+    acteur=await charger(modele.value);
+    scene.add(acteur.objet);redimensionner();
+    document.documentElement.dataset.pret=modele.value;
+    bouton.disabled=false;message.value='';
+  }catch(e){message.value=e.message}
+  finally{modele.disabled=false}
+}
+cible.onpointermove=e=>{if(e.buttons){angle+=e.movementX*.012;montrer()}};
+bouton.onclick=()=>jouer(!lecture);
+modele.onchange=ouvrir;
+window.addEventListener('resize',redimensionner);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)jouer(false)});
+ouvrir();
+</script>
+</html>

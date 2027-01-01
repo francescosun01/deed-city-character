@@ -2,7 +2,7 @@
 
 Une base de personnages 3D réutilisable dans les jeux sur navigateur, développée dans le cadre de [Deed City](https://deedcity.com/).
 
-> Projet en développement. Cette première publication contient uniquement la documentation. Le code autonome, la démonstration et les instructions d'installation suivront après validation.
+> [Essayer les deux personnages](https://deedcity.com/character-lab/) · [Installation et API](INTEGRATION.md) · [Versions](CHANGELOG.md)
 
 ## Notre ambition
 
@@ -20,12 +20,12 @@ Si vous avez une idée pour améliorer une animation, optimiser un maillage ou u
 
 Consultez [CONTRIBUTING.md](CONTRIBUTING.md) pour participer.
 
-## Ce qui sera partagé
+## Contenu de la bibliothèque
 
 - Les deux personnages de base, homme et femme en maillot de bain.
 - Leur géométrie, morphologie, squelette, articulations et animations compatibles.
 - Une documentation pour créer ses propres vêtements, coiffures et accessoires.
-- Une démonstration autonome et des instructions d'installation dès qu'elles seront vérifiées.
+- Un exemple autonome et des instructions pour l’installer sur un serveur statique.
 
 La ville, les décors, les missions, l'économie, l'identité et les catalogues propriétaires de vêtements et de coiffures restent réservés au jeu Deed City.
 
@@ -33,8 +33,44 @@ La ville, les décors, les missions, l'économie, l'identité et les catalogues 
 
 [Vision](VISION.md) · [Instructions pour les IA](AGENTS.md) · [Contribuer](CONTRIBUTING.md) · [Historique](CHANGELOG.md)
 
-Les documents originaux et le code approuvé sont sous [licence MIT](LICENSE). Les dépendances et ressources tierces conservent leurs propres licences ; les modèles 3D distribués séparément devront bénéficier de conditions vérifiées. La marque, le logo et les contenus propriétaires de Deed City sont exclus.
+La [licence MIT](LICENSE) couvre la documentation originale et le code approuvé. Les deux modèles en maillot, leurs squelettes et leurs animations sont sous [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fr). Si vous les partagez, [créditez Francesco Sun et indiquez les modifications](MODELS.md). La marque, le logo et les contenus propriétaires du jeu restent exclus.
 
-Crédit conseillé : **Deed City Character by Francesco Sun**. La licence MIT impose de conserver les mentions de copyright et de licence dans les copies ou parties substantielles du logiciel.
+Crédit conseillé pour le code **Deed City Character by Francesco Sun**. La licence MIT impose de conserver les mentions de copyright et de licence dans les copies ou parties substantielles du logiciel.
 
 [English README](README.md)
+
+
+<!-- deedcity-character:begin -->
+Chaque personnage est livré coiffé. La coupe courte de l’homme et le chignon de la femme sont intégrés aux deux modèles sous [CC BY 4.0](MODELS.md). Aucun fichier supplémentaire à charger. Pour créer votre propre coupe, consultez le [guide d’intégration](INTEGRATION.md).
+
+## Installation
+
+Prévoir Git, Node.js 18.19 ou plus récent, npm et un navigateur WebGL. Python 3 permet de tester le résultat en local.
+
+```sh
+ssh user@server
+git clone --branch main --single-branch https://github.com/francescosun01/deed-city-character.git
+cd deed-city-character
+npm ci --ignore-scripts --no-audit --no-fund
+npm test
+npm run build
+python3 -m http.server 8080 --bind 127.0.0.1 --directory site
+```
+
+Pour un test privé, lancer `ssh -N -L 8080:127.0.0.1:8080 user@server` puis ouvrir http://127.0.0.1:8080/exemple/. En production, servir uniquement site/ en HTTPS. L’exemple utilise Three.js r160 sous MIT. Avec une scène et une caméra déjà créées, choisir 'homme' ou 'femme'.
+
+```js
+import {charger} from './personnage.mjs';
+const actor = await charger('homme');
+actor.personnaliser({nez:.25, machoire:.4, taille:.2});
+scene.add(actor.objet);
+renderer.setAnimationLoop(ms => {
+  actor.animer(ms / 1000);
+  renderer.render(scene, camera);
+});
+```
+
+À la fermeture, arrêter le rendu et appeler actor.liberer(). Voir [l’API et les extensions](INTEGRATION.md), [l’exemple exécutable](exemple/index.html) et [les droits des modèles](MODELS.md).
+
+Conserver les mentions MIT du logiciel et [l’attribution CC BY 4.0 pour les deux modèles](MODELS.md). Aucun affichage de logo imposé. Aucun engagement de maintenance, d’assistance ou de livraison future.
+<!-- deedcity-character:end -->

@@ -1,0 +1,221 @@
+import {peauBase,lier} from './character-core.js';
+import * as T from 'three';
+export const version='0.1.0-preview.6';
+const types={Float32Array,Uint16Array,Int16Array};
+const bases=['homme','femme'];
+const fini=Number.isFinite;
+const verifier=(ok,texte)=>{if(!ok)throw new Error(texte)};
+const matrice=()=>new T.Matrix4();
+// [sommets, indices, teinte du jeu, côté] dans l’ordre des surfaces approuvées.
+const coupes={
+  homme:[[17130,65400,0x6c3316,0],[39027,131748,0x703517,2]],
+  femme:[[41768,223152,0x6c3316,0]]
+};
+export const octetsCoupe=sexe=>coupes[sexe].reduce((n,[v,i])=>n+12*v+2*i,0);
+// Copie pour les contrôles de fabrication, sans exposer de tableau modifiable.
+export const surfacesCoiffure=sexe=>coupes[sexe].map(ligne=>ligne.slice());
+function coiffureBase(sexe,donnees){
+  verifier(donnees.byteLength===octetsCoupe(sexe),'Coiffure incompatible');
+  const modele=new T.Group();
+  modele.scale.setScalar(.25);
+  modele.name='coiffure-base';
+  let p=donnees.byteOffset;
+  function attribut(Type,n,k,normalise=true){
+    const t=new Type(donnees.buffer,p,n*k);p+=t.byteLength;
+    return new T.BufferAttribute(t,k,normalise);
+  }
+  for(const [v,i,color,side] of coupes[sexe]){
+    const g=new T.BufferGeometry();
+    g.setAttribute('position',attribut(Int16Array,v,3));
+    g.setAttribute('normal',attribut(Int8Array,v,3));
+    g.setAttribute('color',attribut(Uint8Array,v,3));
+    g.setIndex(attribut(Uint16Array,i,1,false));
+    const m=new T.MeshLambertMaterial({color,side,vertexColors:true});
+    m.color.multiplyScalar(1.25);
+    verifier(g.index.array.every(k=>k<v),'Indice de coiffure incorrect');
+    const meche=new T.Mesh(g,m);
+    meche.name='coiffure';
+    modele.add(meche);
+  }
+  return modele;
+}
+function lireMatrice(m,tab,indice,pas,f){
+  const e=m.elements;
+  for(let j=0;j<16;j++)e[j]=tab[indice+j]+(tab[indice+j+pas]-tab[indice+j])*f;
+}
+function verifierHabillage(g){
+  const {position,normal,skinIndex,skinWeight}=g?.attributes||{};
+  verifier(position?.count>0&&position.itemSize===3&&normal?.count===position.count&&normal.itemSize===3,'Positions et normales requises');
+  for(const a of [skinIndex,skinWeight])verifier(a?.count===position.count&&a.itemSize===4&&!a.normalized,'Quatre influences requises');
+  for(let i=0;i<position.count;i++){
+    let somme=0;
+    for(let j=0;j<4;j++){
+      const n=skinIndex.getComponent(i,j),p=skinWeight.getComponent(i,j);
+      verifier(Number.isInteger(n)&&n>=0&&n<29&&fini(p)&&p>=0,'Influence invalide');somme+=p;
+    }
+    verifier(Math.abs(somme-1)<.001,'Poids non normalisés');
+  }
+}
+export async function charger(sexe,{base=new URL('./modeles/',import.meta.url),signal}={}){
+  verifier(bases.includes(sexe),'Base inconnue');
+  const r=await fetch(new URL(sexe+'.bin',base),{signal});
+  verifier(r.ok,'Chargement impossible '+r.status);
+  return creer(await r.arrayBuffer(),sexe);
+}
+// Les poses, corrections et formes proviennent du même mannequin animé.
+// Les matrices restent en repère personnage pour conserver les contrôles de torsion.
+export function creer(buffer,sexe){
+  const n=new DataView(buffer).getUint32(0,true);
+  verifier(n%4===0&&n>0&&n<200000,'En-tête incorrect');
+  const meta=JSON.parse(new TextDecoder().decode(new Uint8Array(buffer,4,n)));
+  const {format,hz,nb,surfaces}=meta;
+  verifier(format===1&&bases.includes(sexe)&&meta.sexe===sexe&&nb===870&&hz===30,'Base incompatible');
+  function lire([offset,len,type]){
+    verifier(Object.hasOwn(types,type)&&Number.isInteger(offset)&&offset>=0&&Number.isInteger(len)&&len>0,'Bloc incorrect');
+    return new types[type](buffer,n+4+offset,len);
+  }
+  // Champ facultatif pour lire aussi les deux premières préversions.
+  let base=null,remplacements=0;
+  if(Object.hasOwn(meta,'coiffure')){
+    const bloc=meta.coiffure;
+    verifier(Array.isArray(bloc)&&bloc.length===3&&bloc[2]==='Uint8Array'&&
+      Number.isSafeInteger(bloc[0])&&bloc[0]>=0&&bloc[0]%4===0&&
+      bloc[1]===octetsCoupe(sexe)&&n+4+bloc[0]+bloc[1]===buffer.byteLength,'Bloc de coiffure incorrect');
+    base=coiffureBase(sexe,new Uint8Array(buffer,n+4+bloc[0],bloc[1]));
+  }
+  const inv=lire(meta.inv),pistes=lire(meta.pistes),racine=lire(meta.racine);
+  const objet=new T.Group(),centre=new T.Group();
+  objet.add(centre);centre.matrixAutoUpdate=false;
+  const os=Array.from({length:29},(_,i)=>{
+    const b=new T.Bone();b.matrixAutoUpdate=false;b.name='joint-'+i;centre.add(b);return b;
+  });
+  const inverses=os.map((_,i)=>matrice().fromArray(inv,i*16));
+  const repos=inverses.map(m=>m.clone().invert());
+  const squelette=new T.Skeleton(os,inverses);
+  const formes=[],gestes=[],teintes={peau:[],iris:[],maillot:[]},proprietes=[],ajouts=new Set();
+  const attribut=(v,k)=>new T.BufferAttribute(lire(v),k.startsWith('skin')?4:3);
+  for(const s of surfaces){
+    const g=new T.BufferGeometry();
+    for(const [k,v] of Object.entries(s.geo))g.setAttribute(k,attribut(v,k));
+    g.setIndex(new T.BufferAttribute(lire(s.I),1));
+    for(const args of s.groupes)g.addGroup(...args);
+    for(const [k,v] of Object.entries(s.morph))g.morphAttributes[k]=v.map(x=>attribut(x,k));
+    g.morphTargetsRelative=s.relatif;
+    const mats=s.teintes.map(([color,vertexColors,simple,side],j)=>{
+      const Mat=simple?T.MeshBasicMaterial:T.MeshLambertMaterial;
+      const m=new Mat({color,vertexColors,side});
+      if(s.geo.base0){
+        const uL={value:new T.Vector3().fromArray(meta.levres)};
+        m.customProgramCacheKey=()=>'peau-'+sexe;
+        m.onBeforeCompile=shader=>{
+          shader.uniforms.uL=uL;shader.uniforms.uJ={value:0};peauBase(shader,sexe);
+        };
+      }
+      if(j===0&&['main','corps','visage'].includes(s.role))teintes.peau.push(m);
+      else teintes[s.role]?.push(m);
+      return m;
+    });
+    const Objet=s.matrice?T.Mesh:T.SkinnedMesh;
+    const o=new Objet(g,mats.length===1?mats[0]:mats);
+    o.name=s.role;o.frustumCulled=false;o.matrixAutoUpdate=false;
+    centre.add(o);proprietes.push(g,...mats);
+    if(o.isSkinnedMesh)lier(T,o,squelette);
+    const expr=s.expressions&&lire(s.expressions),mat=s.matrice&&lire(s.matrice);
+    if(s.formes){
+      const p=g.attributes.position;
+      p.array=p.array.slice();
+      formes.push({p,base:p.array.slice(),variantes:Object.entries(s.formes).map(([k,v])=>[k,lire(v)])});
+    }
+    const doigts=s.doigts?.map(([i,v])=>[i,lire(v)]);
+    let dernier=-1;
+    if(doigts){
+      g.attributes.position.array=g.attributes.position.array.slice();
+      g.attributes.normal.array=g.attributes.normal.array.slice();
+    }
+    if(expr||mat||doigts)gestes.push((i,f)=>{
+      if(mat)lireMatrice(o.matrix,mat,i*16,16,f);
+      if(expr){
+        const w=o.morphTargetInfluences;
+        for(let j=0;j<w.length;j++){
+          const k=i*w.length+j;w[j]=expr[k]+f*(expr[k+w.length]-expr[k]);
+        }
+      }
+      if(doigts){
+        let k=0;
+        while(k+1<doigts.length&&doigts[k+1][0]<=i)k++;
+        const a=doigts[k][1],suivant=doigts[k+1];
+        const b=suivant?.[0]===i+1?suivant[1]:a;
+        if(dernier===k&&a===b)return;
+        dernier=a===b?k:-1;
+        const p=g.attributes.position;
+        for(let j=0;j<a.length;j++)p.array[j]=(a[j]+(b[j]-a[j])*f)*1e-5;
+        p.needsUpdate=true;g.computeVertexNormals();
+      }
+    });
+  }
+  if(base){
+    os[6].add(base);
+    for(const o of base.children)proprietes.push(o.geometry,o.material);
+  }
+  const compatibilite='corps-'+format+'-'+sexe;
+  const profil={nez:0,machoire:0,taille:0,hauteur:1};
+  let ferme=false;
+  function personnaliser(options){
+    verifier(!ferme,'Personnage libéré');
+    for(const [k,v] of Object.entries(options)){
+      if(Object.hasOwn(teintes,k))verifier(/^#[0-9a-f]{6}$/i.test(v),'Couleur attendue');
+      else verifier(Object.hasOwn(profil,k)&&fini(v)&&(k==='hauteur'?v>=.9&&v<=1.1:v>=0&&v<=1),'Paramètre invalide '+k);
+    }
+    for(const [k,v] of Object.entries(options)){
+      if(Object.hasOwn(teintes,k))teintes[k].forEach(m=>m.color.set(v));else profil[k]=v;
+    }
+    objet.scale.setScalar(profil.hauteur);
+    for(const {p,base,variantes} of formes){
+      p.array.set(base);
+      for(const [k,v] of variantes)if(profil[k])for(let i=0;i<v.length;i++)p.array[i]+=v[i]*profil[k];
+      p.needsUpdate=true;
+    }
+  }
+  function animer(t,{deplacement=false}={}){
+    verifier(!ferme&&fini(t),'Temps invalide');
+    const x=((t*hz)%nb+nb)%nb,i=Math.floor(x),f=x-i;
+    lireMatrice(centre.matrix,racine,i*16,16,f);
+    if(!deplacement)centre.matrix.elements[12]=0;
+    for(let j=0;j<os.length;j++){
+      lireMatrice(os[j].matrix,pistes,(i*29+j)*16,29*16,f);
+      os[j].matrix.multiply(repos[j]);
+    }
+    for(const fn of gestes)fn(i,f);
+    centre.matrixWorldNeedsUpdate=true;
+    objet.updateMatrixWorld(true);
+  }
+  function ajouter({type,corps,modele}){
+    verifier(!ferme&&corps===compatibilite,'Compatibilité de corps requise');
+    verifier(modele?.isObject3D&&!modele.parent&&modele!==objet,'Objet libre requis');
+    if(type==='coiffure'){
+      os[6].add(modele);
+      if(base){remplacements++;base.visible=false}
+    }else{
+      verifier(type==='vetement'&&modele.isSkinnedMesh,'Vêtement articulé attendu');
+      verifier(modele.position.lengthSq()===0&&modele.quaternion.equals(new T.Quaternion())&&modele.scale.equals(new T.Vector3(1,1,1)),'Appliquer les transformations avant export');
+      verifierHabillage(modele.geometry);
+      lier(T,modele,squelette);centre.add(modele);
+    }
+    const retirer=()=>{
+      if(!ajouts.delete(retirer))return;
+      modele.removeFromParent();
+      if(type==='coiffure'&&base&&--remplacements===0)base.visible=true;
+    };
+    ajouts.add(retirer);return retirer;
+  }
+  function liberer(){
+    if(ferme)return;
+    ferme=true;
+    for(const fn of ajouts)fn();
+    base?.removeFromParent();
+    objet.removeFromParent();squelette.dispose();
+    for(const item of proprietes)item.dispose();
+  }
+  animer(10.5);
+  return {objet,sexe,compatibilite,squelette,duree:nb/hz,animer,personnaliser,ajouter,liberer};
+}
