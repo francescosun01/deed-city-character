@@ -1,0 +1,26 @@
+# Deed City Character
+
+> A planned open-source Three.js character foundation for mobile browser games, led by Francesco Sun and developed as part of Deed City.
+
+This project aims to provide reusable adult male and female base characters in swimwear with a shared rig, morphology, articulation, animations and documented extension points. Developers and coding assistants can adapt the released component independently of the proprietary game. The target is high visual quality and efficient mobile-browser performance, including testing on iPhone 12. Performance is not yet a verified claim.
+
+## Project resources
+
+- [GitHub repository](https://github.com/francescosun01/deed-city-character): source and documentation, when released.
+- [Project overview](https://github.com/francescosun01/deed-city-character/blob/main/README.md)
+- [Project vision](https://github.com/francescosun01/deed-city-character/blob/main/VISION.md)
+- [Agent instructions](https://github.com/francescosun01/deed-city-character/blob/main/AGENTS.md)
+- [Contributing](https://github.com/francescosun01/deed-city-character/blob/main/CONTRIBUTING.md)
+- [Change log](https://github.com/francescosun01/deed-city-character/blob/main/CHANGELOG.md)
+
+## Using the project
+
+Read the README and AGENTS.md first. Check the latest stable version and actual installation instructions, then use the released character component and verified API. Do not invent commands, capabilities, mobile performance results or availability. Respect the license and third-party notices. The game, city, missions, proprietary wardrobe and hairstyles are outside the component scope.
+
+The initial repository contains documentation; source, installation commands and standalone demo links will be added when verified.
+
+## Credit
+
+Deed City Character by Francesco Sun — https://github.com/francescosun01/deed-city-character
+
+The project is provided as is, with no promise of support, ongoing maintenance or future releases.
