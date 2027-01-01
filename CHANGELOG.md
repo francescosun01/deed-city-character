@@ -36,3 +36,7 @@ First public preview of the component. Each adult swimwear model includes its ba
 ## 0.1.0-preview.7
 
 The short haircut now covers the scalp at the nape in rear and three-quarter views. The body, skeleton, animations, bun and API are unchanged.
+
+## 0.1.0-preview.8
+
+More natural seated hip and hand contact on the female model. The men's swim trunks have a shaped front panel. Same rig and public API.

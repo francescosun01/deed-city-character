@@ -10,7 +10,7 @@ A reusable 3D character foundation for browser-based games, developed as part of
 
 Building a convincing character for a web game should not mean starting from zero. Our goal is a well-crafted, articulated, customizable human foundation that developers can run on their own servers and adapt with their preferred coding assistants.
 
-Deed City is its first real-world use case: an ambitious mobile-browser game. We want the character to look good at close range while remaining practical on older mobile devices, including the iPhone 12. Performance is an engineering target, not a measured claim.
+Deed City is the first game to use the library. Our goal is high visual quality and smooth browser performance, including on older or lower-powered smartphones such as the iPhone 12, Samsung Galaxy and other Android devices. Compatibility and performance on individual devices are not guaranteed.
 
 ## A community challenge: more detail, less cost
 
@@ -53,7 +53,9 @@ The male model includes short hair and the female model includes a bun. Both hai
 
 ## Installation
 
-Use Node.js 18.19 or later, npm, Git and a WebGL browser. Python 3 is optional for local testing.
+Use Node.js 18.19 or later, npm and Git. Python 3 is optional for local testing.
+
+The standalone example requires WebGL and JavaScript import maps to load Three.js. Check both features in the browser version you use, including Safari on iOS, Chrome or Samsung Internet on Android. Record the device model, OS and browser versions, cold load time, bytes transferred, measured frame rate, character switching and animation playback.
 
 ```sh
 ssh user@server

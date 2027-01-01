@@ -8,7 +8,7 @@ Une base de personnages 3D réutilisable dans les jeux sur navigateur, développ
 
 Permettre aux développeurs et à leurs assistants IA de partir d'un personnage humain déjà soigné, articulé, personnalisable et utilisable sur leur propre serveur, sans recommencer tout le travail de conception.
 
-Deed City en est le premier utilisateur. Notre objectif est une expérience ambitieuse sur navigateur mobile, avec l'iPhone 12 comme appareil de référence à tester. Ce n'est pas encore une performance garantie.
+Deed City en est le premier utilisateur. Notre objectif est une qualité visuelle élevée et une expérience fluide dans le navigateur, y compris sur les smartphones anciens ou modestes, qu’il s’agisse d’iPhone (par exemple l’iPhone 12), de Samsung Galaxy ou d’autres appareils Android. La compatibilité et les performances de chaque appareil restent à mesurer.
 
 Notre ambition est de faire évoluer cette base ouverte et gratuite dans le temps, en accueillant les améliorations de la communauté, sans engagement de maintenance ou de support.
 
@@ -45,7 +45,9 @@ Chaque personnage est livré coiffé. La coupe courte de l’homme et le chignon
 
 ## Installation
 
-Prévoir Git, Node.js 18.19 ou plus récent, npm et un navigateur WebGL. Python 3 permet de tester le résultat en local.
+Prévoir Git, Node.js 18.19 ou plus récent et npm. Python 3 permet de tester le résultat en local.
+
+L’exemple autonome utilise WebGL et les cartes d’importation JavaScript (import maps) pour charger Three.js. Vérifiez ces deux fonctions dans la version du navigateur utilisée, notamment Safari sur iOS, Chrome ou Samsung Internet sur Android. Pour chaque essai, notez le modèle, le système, le navigateur et leurs versions, le temps de chargement à froid, le volume réellement transféré, la fluidité mesurée en images par seconde, le changement de personnage et la lecture des animations.
 
 ```sh
 ssh user@server

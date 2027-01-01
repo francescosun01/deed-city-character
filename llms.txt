@@ -2,7 +2,9 @@
 
 > A Three.js character library for web games by Francesco Sun, developed as part of Deed City.
 
-This project aims to provide reusable adult male and female base characters in swimwear with a shared rig, morphology, articulation, animations and documented extension points. Developers and coding assistants can adapt the released component independently of the proprietary game. The target is high visual quality and efficient mobile-browser performance, including testing on iPhone 12. Performance is not yet a verified claim.
+This project aims to provide reusable adult male and female base characters in swimwear with a shared rig, morphology, articulation, animations and documented extension points. Developers and coding assistants can adapt the released component independently of the proprietary game. Our goal is high visual quality and smooth browser performance, including on older or lower-powered smartphones such as the iPhone 12, Samsung Galaxy and other Android devices. Compatibility and performance on individual devices are not guaranteed.
+
+The standalone example requires WebGL and JavaScript import maps to load Three.js. Check both features in the browser version you use, including Safari on iOS, Chrome or Samsung Internet on Android. Record the device model, OS and browser versions, cold load time, bytes transferred, measured frame rate, character switching and animation playback.
 
 ## Project resources
 
@@ -29,9 +31,9 @@ The project is provided as is, with no promise of support, ongoing maintenance o
 
 
 <!-- deedcity-character:begin -->
-## Component 0.1.0-preview.7
+## Component 0.1.0-preview.8
 
-The short haircut now covers the scalp at the nape in rear and three-quarter views. The body, skeleton, animations, bun and API are unchanged.
+More natural seated hip and hand contact on the female model. The men's swim trunks have a shaped front panel. Same rig and public API.
 
 [Demo](https://deedcity.com/character-lab/) · [Installation](https://github.com/francescosun01/deed-city-character/blob/main/INTEGRATION.md) · [Changelog](https://github.com/francescosun01/deed-city-character/blob/main/CHANGELOG.md) · [Rights](https://github.com/francescosun01/deed-city-character/blob/main/MODELS.md)
 <!-- deedcity-character:end -->

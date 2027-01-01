@@ -9,7 +9,8 @@ Make an open, free, reusable and evolving base that developers and coding assist
 ## Quality target
 
 - Human proportions, expressive faces, convincing movement and careful visual detail.
-- A practical performance budget for browser games on mobile hardware, including older and modest iPhones and Android phones; iPhone 12 is one reference test device, not a confirmed minimum or an exclusive target.
+- Our goal is high visual quality and smooth browser performance, including on older or lower-powered smartphones such as the iPhone 12, Samsung Galaxy and other Android devices. Compatibility and performance on individual devices are not guaranteed.
+- The standalone example requires WebGL and JavaScript import maps to load Three.js. Check both features in the browser version you use, including Safari on iOS, Chrome or Samsung Internet on Android. Record the device model, OS and browser versions, cold load time, bytes transferred, measured frame rate, character switching and animation playback.
 - One shared core between the standalone component and Deed City. Improvements should benefit both, without a diverging public fork.
 - A minimal and honest browser demo, with clear versions, repeatable performance comparisons and installation instructions.
 - Stable extension points for users to create their own clothing, hairstyles and accessories.
