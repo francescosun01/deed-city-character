@@ -52,3 +52,7 @@ Both adults now share a 62-second loop with seated eye contact, a low reach, cur
 ## 0.1.0-preview.11
 
 The man rests his arm on the bench back while the woman keeps her hands on her thighs. Both characters step towards the bottle before lifting it, accelerate and brake into the turn, vary the speed of the handwritten signature and shift their weight onto their palms before a cushioned handstand landing.
+
+## 0.1.0-preview.12
+
+Both adults raise their shoulders into the handstand and distribute the arm rotation while keeping their palms planted. They step closer to the bottle, bend their back knee and brace the free hand on the front thigh. They sprint over a longer distance, driving the knees and braking before the turn. The loop stays at 62 seconds.
