@@ -1,10 +1,17 @@
 # Vision
 
-Deed City Character is an effort to build a living character foundation for the web. It is not a one-off model or a static demo.
+We want people to direct a 3D character in their own scenes using everyday language and the assistant of their choice. Our first use case is making fluid cinematics for Deed City. The standalone JavaScript library accepts structured directions and has no dependency on the game, a provider or a hosted service.
 
 ## Long-term goal
 
 Make an open, free, reusable and evolving base that developers and coding assistants can use as a starting point for new games, now and years from now. The project should help people spend less time rebuilding a human rig and more time creating original worlds and experiences.
+
+## From one gesture to a scene
+
+1. **Available in this preview.** Replay a recorded sequence, seek or sample frames offline, and compose bounded head turns and nods over an excerpt. See the [working plan](INTEGRATION.md#composing-gestures). The host supplies the scene, clock and camera.
+2. **Next research.** Expose joint controls with contact targets, weight shifts, reach checks, trajectories and transitions. Test both actors against a host-defined chair and glass. Check that the feet stay planted, the hips land on the seat, the hand reaches the glass and unreachable targets fail clearly.
+3. **Goal.** Ask an external assistant to turn “Walk to the chair, sit and pick up the glass” into validated data. Reuse the same timing and constraints for interactive playback and frame-by-frame cinematics. Free-form instruction parsing and arbitrary object interaction are outside the current API.
+4. **Proposed assets.** One neutral outfit for each adult, with blue jeans, a white T-shirt and white sneakers. Require original unbranded assets, separate rights review, isolation and deformation tests before release. The proprietary wardrobe stays private.
 
 ## Quality target
 
@@ -12,7 +19,7 @@ Make an open, free, reusable and evolving base that developers and coding assist
 - Our goal is high visual quality and smooth browser performance, including on older or lower-powered smartphones such as the iPhone 12, Samsung Galaxy and other Android devices. Compatibility and performance on individual devices are not guaranteed.
 - The standalone example requires WebGL and JavaScript import maps to load Three.js. Check both features in the browser version you use, including Safari on iOS, Chrome or Samsung Internet on Android. Record the device model, OS and browser versions, cold load time, bytes transferred, measured frame rate, character switching and animation playback.
 - One shared core between the standalone component and Deed City. Improvements should benefit both, without a diverging public fork.
-- A minimal and honest browser demo, with clear versions, repeatable performance comparisons and installation instructions.
+- A minimal integration example, versioned instructions and repeatable performance comparisons. The interactive demo, its UI, video export and any hosted speech or chat service stay on deedcity.com.
 - Stable extension points for users to create their own clothing, hairstyles and accessories.
 
 ## Scope boundary

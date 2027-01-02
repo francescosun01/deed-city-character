@@ -6,6 +6,13 @@ Improve the reusable character foundation, with a balance of convincing visuals,
 ## Scope
 Work on the isolated character component only. The public scope covers the base male and female swimwear characters, shared skeleton, morphology, articulation, animation and documented extension interfaces. No private Deed City game code or catalog of clothing and hairstyles belongs here. Do not copy production credentials, internal documents, or third-party assets without rights.
 
+## Directing a character with an assistant
+
+- Inspect the installed version and [plan schema](INTEGRATION.md#composing-gestures). Check for `actor.composer`. Previews through 0.1.0-preview.13 only support the original playback API for this use case.
+- For supported requests, emit one plain JSON object using only the documented fields. Use seconds relative to the excerpt for cues. Return a clear limitation for unsupported targets or motions. Never pass generated source code, URLs, credentials or tools to the player. Keep optional translation from natural language outside the library.
+- Compile before starting playback. Test angles, seeking, transitions, unchanged foot and wrist positions, head attachments and malformed requests on both characters. Preserve the existing `animer` path. Use real travel and a fixed camera for foot contact measurements.
+- The two neutral outfits (blue jeans, white T-shirt and white sneakers) are proposals pending separate review. Keep the starter example small. Keep the site's interactive demo, chat, voice, video capture, branding and backend outside this repository.
+
 ## Working rules
 - Inspect the repository and existing tests before making changes.
 - Preserve the shared character API and supported rig/animation behavior. Do not create a parallel model that diverges from the game.

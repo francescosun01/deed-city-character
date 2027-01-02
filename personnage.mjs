@@ -1,6 +1,6 @@
 import {peauBase,lier,suiviRegard} from './character-core.js';
 import * as T from 'three';
-export const version='0.1.0-preview.13';
+export const version='0.1.0-preview.14';
 const types={Float32Array,Uint16Array,Int16Array};
 const bases=['homme','femme'];
 const fini=Number.isFinite;
@@ -56,6 +56,52 @@ function verifierHabillage(g){
     verifier(Math.abs(somme-1)<.001,'Poids non normalisés');
   }
 }
+// Compile once per direction sheet. A cue is a relative rotation over a
+// continuous excerpt. The underlying action clock and foot contacts stay intact.
+function compiler(plan,limite){
+  function exiger(condition,code){
+    if(!condition)throw Object.assign(new RangeError(code),{code});
+  }
+  function champs(o,noms){
+    exiger(o!==null&&typeof o==='object'&&Object.getPrototypeOf(o)===Object.prototype&&
+      Reflect.ownKeys(o).length===noms.length&&noms.every(n=>{
+        const d=Object.getOwnPropertyDescriptor(o,n);
+        return d?.enumerable&&Object.hasOwn(d,'value');
+      }),'PLAN_INVALIDE');
+  }
+  champs(plan,['debut','fin','gestes']);
+  const {debut,fin,gestes}=plan;
+  exiger(fini(debut)&&fini(fin)&&debut>=0&&fin<=limite&&fin>debut,'EXTRAIT_INVALIDE');
+  exiger(Array.isArray(gestes)&&gestes.length<=32,'PLAN_INVALIDE');
+  const pistes=[[],[]];
+  for(let i=0;i<gestes.length;i++){
+    const g=Object.getOwnPropertyDescriptor(gestes,i)?.value;
+    champs(g,['action','a','duree','angle']);
+    const {action,a,duree,angle}=g;
+    exiger(action==='tournerTete'||action==='inclinerTete','ACTION_INCONNUE');
+    const axe=action==='tournerTete'?0:1;
+    exiger(fini(angle)&&Math.abs(angle)<=(axe?15:30),'ANGLE_INVALIDE');
+    exiger(fini(a)&&fini(duree)&&a>=0&&duree>=.35+.015*Math.abs(angle)&&
+      a+duree<=fin-debut+1e-9,'TEMPS_INVALIDE');
+    const piste=pistes[axe];
+    exiger(!piste.length||a>=piste[piste.length-1].fin-1e-9,'CONFLIT_AXE');
+    piste.push({a,fin:a+duree,rampe:Math.min(duree*.5,.48),angle:angle*Math.PI/180});
+  }
+  return {debut,fin,pistes};
+}
+
+function angleAuTemps(piste,t){
+  for(let i=0;i<piste.length;i++){
+    const g=piste[i];
+    if(t<=g.a)return 0;
+    if(t>=g.fin)continue;
+    const u=Math.min(1,(t-g.a)/g.rampe,(g.fin-t)/g.rampe);
+    // Zero speed and acceleration at both ends, including a held pose.
+    return g.angle*u*u*u*(10+u*(6*u-15));
+  }
+  return 0;
+}
+
 export async function charger(sexe,{base=new URL('./modeles/',import.meta.url),signal}={}){
   verifier(bases.includes(sexe),'Base inconnue');
   const r=await fetch(new URL(sexe+'.bin',base),{signal});
@@ -203,8 +249,7 @@ export function creer(buffer,sexe){
     }
     centre.updateMatrixWorld(true);
   }
-  function animer(t,{deplacement=false,cible=null}={}){
-    verifier(!ferme&&fini(t),'Temps invalide');
+  function echantillon(t,deplacement){
     const x=((t*hz)%nb+nb)%nb,i=Math.floor(x),f=x-i;
     lireMatrice(centre.matrix,racine,i*16,16,f);
     if(!deplacement)centre.matrix.elements[12]=0;
@@ -214,8 +259,51 @@ export function creer(buffer,sexe){
     }
     for(const fn of gestes)fn(i,f);
     centre.matrixWorldNeedsUpdate=true;
-    objet.updateWorldMatrix(true,true);instant=x/hz;if(cible)regarder(cible);
+    instant=x/hz;
   }
+  function animer(t,{deplacement=false,cible=null}={}){
+    verifier(!ferme&&fini(t),'Temps invalide');
+    echantillon(t,deplacement);
+    objet.updateWorldMatrix(true,true);
+    if(cible)regarder(cible);
+  }
+  function composer(plan){
+    verifier(!ferme,'Personnage libéré');
+    const {debut,fin,pistes}=compiler(plan,nb/hz);
+    const duree=fin-debut;
+    const angles=new T.Euler(),tete=matrice(),inverse=matrice(),delta=matrice(),tmp=matrice();
+    // Work in the sampled head frame. Rotate about the cervical pivots
+    // in the bind pose, not the character origin. Keep face parts in sync.
+    const translation=matrice();
+    const bas=new T.Vector3().setFromMatrixPosition(repos[5]);
+    const haut=bas.clone().lerp(new T.Vector3().setFromMatrixPosition(repos[6]),.4);
+    function rotation(p,x,y){
+      tmp.makeRotationFromEuler(angles.set(x,y,0,'YXZ'));
+      delta.copy(tete).multiply(translation.makeTranslation(p.x,p.y,p.z))
+        .multiply(tmp).multiply(translation.makeTranslation(-p.x,-p.y,-p.z))
+        .multiply(inverse);
+    }
+    function jouer(t){
+      verifier(!ferme&&fini(t),'Temps invalide');
+      const temps=Math.min(duree,Math.max(0,t));
+      const y=angleAuTemps(pistes[0],temps),x=angleAuTemps(pistes[1],temps);
+      echantillon(temps===duree?fin:debut+temps,true);
+      if(x||y){
+        tete.multiplyMatrices(os[6].matrix,inverses[6]);
+        inverse.copy(tete).invert();
+        rotation(bas,x*.46,y*.46);
+        os[5].matrix.premultiply(delta);
+        rotation(haut,x,y);
+        os[6].matrix.premultiply(delta);
+        for(let i=0;i<rigides.length;i++)rigides[i].matrix.premultiply(delta);
+      }
+      instant=-1;
+      objet.updateWorldMatrix(true,true);
+      return t<0?'avant':t>=duree?'termine':'enCours';
+    }
+    return Object.freeze({duree,jouer});
+  }
+
   function ajouter({type,corps,modele}){
     verifier(!ferme&&corps===compatibilite,'Compatibilité de corps requise');
     verifier(modele?.isObject3D&&!modele.parent&&modele!==objet,'Objet libre requis');
@@ -244,5 +332,5 @@ export function creer(buffer,sexe){
     for(const item of proprietes)item.dispose();
   }
   animer(nb===1860?14.58:10.5);
-  return {objet,sexe,compatibilite,squelette,duree:nb/hz,animer,regarder,personnaliser,ajouter,liberer};
+  return {objet,sexe,compatibilite,squelette,duree:nb/hz,animer,composer,regarder,personnaliser,ajouter,liberer};
 }

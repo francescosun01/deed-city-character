@@ -139,3 +139,71 @@ for(const sexe of ['homme','femme']){
     a.liberer();
   });
 }
+
+// Walk to the seat, turn to one side, nod twice and stand up.
+const salut=()=>({
+  "debut": 0, "fin": 10.39,
+  "gestes": [
+    {"action": "tournerTete", "a": 4.65, "duree": 3.75, "angle": 23},
+    {"action": "inclinerTete", "a": 5.42, "duree": 0.78, "angle": 12},
+    {"action": "inclinerTete", "a": 6.36, "duree": 0.64, "angle": 8}
+  ]
+});
+for(const sexe of ['homme','femme']){
+  test(sexe+' • composition, appuis, visage et recherche arrière',()=>{
+    const a=creer(ouvrir(sexe),sexe);
+    const plan=salut(),clip=a.composer(plan);
+    plan.gestes[0].angle=-15;
+    assert.equal(clip.duree,10.39);
+    const os=a.squelette.bones,mat=i=>os[i].matrixWorld.clone();
+    const m=nom=>a.objet.getObjectByName(nom).matrixWorld.clone();
+    const pres=(A,B)=>A.elements.every((x,i)=>Math.abs(x-B.elements[i])<1e-8);
+    const positions=t=>{
+      a.animer(t,{deplacement:true});
+      const avant=os.map((_,i)=>mat(i)),main=m('main'),tete=avant[6];
+      const locaux=['sourcils','iris','reflet','dents','coiffure'].map(n=>[n,tete.clone().invert().multiply(m(n))]);
+      clip.jouer(t);
+      avant.forEach((v,i)=>{if(i!==5&&i!==6)assert(pres(v,mat(i)))});
+      assert(pres(main,m('main')));
+      const apres=mat(6);
+      for(const [nom,v] of locaux)assert(pres(apres.clone().invert().multiply(m(nom)),v),nom);
+      // Undo the nonuniform bind scale before extracting the local angles.
+      const bind=a.squelette.boneInverses[6];
+      const rotation=tete.clone().multiply(bind).invert().multiply(apres).multiply(bind);
+      return new T.Euler().setFromRotationMatrix(rotation,'YXZ');
+    };
+    for(const [t,lacet,bas] of [[0,0,0],[4.65,0,0],[5.3,23,0],[5.81,23,12],[6.68,23,8],[8.4,0,0],[10.39,0,0]]){
+      const e=positions(t);
+      assert(Math.abs(e.x-bas*Math.PI/180)<1e-6);
+      assert(Math.abs(e.y-lacet*Math.PI/180)<1e-6);
+    }
+    assert.equal(clip.jouer(5.81),'enCours');
+    const pose=mat(6);
+    assert.equal(clip.jouer(20),'termine');
+    assert.equal(clip.jouer(-1),'avant');
+    clip.jouer(5.81);assert(pres(pose,mat(6)));
+    const part=a.composer({debut:3,fin:5,gestes:[]});
+    part.jouer(1);const ref=mat(6);a.animer(4,{deplacement:true});assert(pres(ref,mat(6)));
+    assert.throws(()=>clip.jouer(NaN));
+    a.liberer();
+    assert.throws(()=>clip.jouer(1));assert.throws(()=>a.composer(salut()));
+  });
+}
+test('composition • filtrer les demandes avant lecture',()=>{
+  const a=creer(ouvrir('homme'),'homme');
+  const g=salut().gestes[0];
+  const refus=(plan,code)=>assert.throws(()=>a.composer(plan),{code});
+  const cas=(ajout,code)=>refus({...salut(),gestes:[{...g,...ajout}]},code);
+  for(const plan of [null,'tourner',[],{...salut(),url:'x'},{...salut(),gestes:new Array(1)},
+    {...salut(),gestes:Array(33).fill(g)}])refus(plan,'PLAN_INVALIDE');
+  for(const fin of [0,63,NaN,Infinity,'10'])refus({...salut(),fin},'EXTRAIT_INVALIDE');
+  cas({action:'saisir'},'ACTION_INCONNUE');
+  cas({commande:'x'},'PLAN_INVALIDE');
+  cas({angle:-31},'ANGLE_INVALIDE');
+  cas({angle:NaN},'ANGLE_INVALIDE');
+  cas({angle:16,action:'inclinerTete'},'ANGLE_INVALIDE');
+  cas({a:8},'TEMPS_INVALIDE');
+  cas({duree:.01},'TEMPS_INVALIDE');
+  refus({...salut(),gestes:[g,g]},'CONFLIT_AXE');
+  a.liberer();
+});

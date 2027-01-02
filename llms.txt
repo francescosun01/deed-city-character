@@ -1,6 +1,10 @@
 # Deed City Character
 
-> A Three.js character library for web games by Francesco Sun, developed as part of Deed City.
+> Standalone JavaScript characters for Three.js by Francesco Sun. The goal is to direct them on your own website in natural language through an assistant of your choice.
+
+Available in this preview: recorded motion for two adults in swimwear, an included short haircut or bun, customization and a minimal integration example. In builds exposing actor.composer, an excerpt accepts new head turns and nods. Check the installed version and [gesture plan](https://github.com/francescosun01/deed-city-character/blob/main/INTEGRATION.md#composing-gestures). Send plain JSON data only. No AI, account or game server is required.
+
+Future goals include movement to user-defined targets, arbitrary object interactions and a separate neutral variant for each adult in blue jeans, a white T-shirt and white sneakers, pending rights and isolation checks. Language interpretation belongs to the host. The interactive demo, its UI, video export and any hosted conversational service stay on deedcity.com.
 
 This project aims to provide reusable adult male and female base characters in swimwear with a shared rig, morphology, articulation, animations and documented extension points. Developers and coding assistants can adapt the released component independently of the proprietary game. Our goal is high visual quality and smooth browser performance, including on older or lower-powered smartphones such as the iPhone 12, Samsung Galaxy and other Android devices. Compatibility and performance on individual devices are not guaranteed.
 
@@ -31,9 +35,11 @@ The project is provided as is, with no promise of support, ongoing maintenance o
 
 
 <!-- deedcity-character:begin -->
-## Component 0.1.0-preview.13
+## Component 0.1.0-preview.14
 
-Both adults now load the pivot foot, lean into the run and extend the support knee before takeoff. The first four ground contacts build speed in both directions. The arms swing earlier, with the opposite knee. The route, top speed, braking and 62-second loop stay the same.
+Both characters take six steps on the approach, look toward the bench, settle into the seat and transfer their weight before standing up. Walking and seated transitions have been resampled on the same 62-second timeline.
+
+Compose head turns and nods over a recorded excerpt with actor.composer. Both characters support deterministic seeking and validated timing. The integration guide includes a JSON example. Natural-language interpretation and scene objects remain the host's responsibility.
 
 [Demo](https://deedcity.com/character-lab/) · [Installation](https://github.com/francescosun01/deed-city-character/blob/main/INTEGRATION.md) · [Changelog](https://github.com/francescosun01/deed-city-character/blob/main/CHANGELOG.md) · [Rights](https://github.com/francescosun01/deed-city-character/blob/main/MODELS.md)
 <!-- deedcity-character:end -->

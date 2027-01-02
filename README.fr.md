@@ -1,8 +1,16 @@
 # Deed City Character
 
-Une base de personnages 3D réutilisable dans les jeux sur navigateur, développée dans le cadre de [Deed City](https://deedcity.com/).
+Notre ambition est de vous permettre de demander des actions à votre assistant IA, qui les transforme en mouvements exécutés par votre personnage 3D sur votre propre site. Deed City Character est une bibliothèque JavaScript autonome pour Three.js.
 
 > [Essayer les deux personnages](https://deedcity.com/character-lab/) · [Installation et API](INTEGRATION.md) · [Versions](CHANGELOG.md)
+
+## Ce que permet cette préversion
+
+Chargez l’homme ou la femme en maillot de bain, avec sa coupe courte ou son chignon. Personnalisez le personnage, lisez la séquence enregistrée ou [faites-lui tourner la tête et acquiescer deux fois](INTEGRATION.md#composing-gestures) pendant la pause assise. Vous pouvez écrire ces consignes en JSON ou les demander à votre assistant. La bibliothèque fonctionne sans IA, sans abonnement et sans serveur de jeu.
+
+**À l’étude.** Marcher vers une chaise de votre choix et saisir un verre dans votre scène reste un objectif. Une tenue neutre sans marque est prévue pour chacun des deux personnages. Le jean bleu, le tee-shirt blanc et les baskets blanches devront être isolés, testés en mouvement et vérifiés pour les droits avant toute diffusion. Seules les deux bases en maillot sont fournies ici.
+
+Le dépôt contient un exemple technique minimal. La démo interactive, son interface, l’export vidéo et tout éventuel service de dialogue ou de voix restent sur deedcity.com.
 
 ## Notre ambition
 

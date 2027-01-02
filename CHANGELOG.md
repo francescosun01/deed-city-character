@@ -60,3 +60,9 @@ Both adults raise their shoulders into the handstand and distribute the arm rota
 ## 0.1.0-preview.13
 
 Both adults now load the pivot foot, lean into the run and extend the support knee before takeoff. The first four ground contacts build speed in both directions. The arms swing earlier, with the opposite knee. The route, top speed, braking and 62-second loop stay the same.
+
+## 0.1.0-preview.14
+
+Both characters take six steps on the approach, look toward the bench, settle into the seat and transfer their weight before standing up. Walking and seated transitions have been resampled on the same 62-second timeline.
+
+Compose head turns and nods over a recorded excerpt with actor.composer. Both characters support deterministic seeking and validated timing. The integration guide includes a JSON example. Natural-language interpretation and scene objects remain the host's responsibility.
