@@ -21,3 +21,42 @@ export function lier(T,objet,squelette,detache=false){
   objet.bindMode=detache?'detached':'attached';
   return objet;
 }
+
+// Corrections relatives à la pose courante. Ni temporisateur, ni état
+// dépendant de l'image précédente, même en lecture image par image.
+export function suiviRegard(T,femme){
+  const m=()=>new T.Matrix4(),v=()=>new T.Vector3(),rotation=m(),inverse=m(),debut=m(),fin=m();
+  const cible=v(),oeil=v(),axe=v(),angles=new T.Euler();
+  const limite=(n,k)=>Math.max(-k,Math.min(k,n));
+  function lis(a,b,t){const p=Math.min(1,Math.max(0,(t-a)/(b-a)));return p*p*(3-2*p)}
+  const phase=(t,a,b,c,d)=>lis(a,b,t)*(1-lis(c,d,t));
+  function tourner(out,h,x,y,z,rx,ry){
+    rotation.makeRotationFromEuler(angles.set(rx,ry,0,'YXZ'));
+    out.copy(h).multiply(debut.makeTranslation(x,y,z)).multiply(rotation)
+      .multiply(fin.makeTranslation(-x,-y,-z)).multiply(inverse);
+  }
+  function diriger(t,point,monde,h){
+    const pause=phase(t,4.78,5.46,7.77,8.48),cafe=phase(t,21.66,22.07,22.93,23.44);
+    if(!(pause||cafe)||!point)return false;
+    const yeux=phase(t,4.69,5.03,7.90,8.29)+cafe;
+    // La tête ne tourne au café qu'après séparation de la paille et des lèvres.
+    const poids=pause+phase(t,22.76,23.1,23.12,23.52)*.44;
+    inverse.copy(h).invert();
+    cible.copy(point).applyMatrix4(debut.copy(monde).invert()).applyMatrix4(inverse);
+    oeil.set(0,femme?1.6405:1.6773,femme?.0664:.0888);
+    axe.subVectors(cible,oeil);
+    const lacet=Math.atan2(axe.x,axe.z),bas=-Math.atan2(axe.y,Math.hypot(axe.x,axe.z));
+    const visible=(1-lis(1.34,2.13,Math.abs(lacet)))*(1-lis(.88,1.52,Math.abs(bas)))*lis(.06,.25,axe.length());
+    if(!visible)return false;
+    const y=limite(.82*lacet,.94)*poids*visible,x=limite(.79*bas,.42)*poids*visible;
+    diriger.x=limite(bas-x-(pause?.07:0),.21)*yeux*visible;
+    diriger.y=limite(lacet-y,.31)*yeux*visible;
+    if(poids){
+      tourner(diriger.tete,h,0,1.562,-.014,x,y);
+      tourner(diriger.cou,h,0,1.51,-.016,x*.46,y*.46);
+    }else{diriger.tete.identity();diriger.cou.identity()}
+    for(let i=0;i<2;i++)tourner(diriger.iris[i],h,(i?-1:1)*(femme?.0324:.031),oeil.y,oeil.z,diriger.x,diriger.y);
+    return true;
+  }
+  return Object.assign(diriger,{tete:m(),cou:m(),iris:[m(),m()],x:0,y:0});
+}

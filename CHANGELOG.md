@@ -44,3 +44,7 @@ More natural seated hip and hand contact on the female model. The men's swim tru
 ## 0.1.0-preview.9
 
 Both characters shift their weight as they turn and walk, with softer steps and coordinated arm swing. Their hands clear the hips. The seated female character keeps her elbows clear with a more localized elbow fold and rests her palms and fingers on her thighs.
+
+## 0.1.0-preview.10
+
+Both adults now share a 62-second loop with seated eye contact, a low reach, cursive handwriting, a run, a handstand and the return to the start. The inner edges of the swim trunks meet in the neutral stance. The female model rests one arm along the back of the seat and relaxes her fingers at rest. Pass a world-space camera position as cible to animer for bounded gaze during the seated pause and the sip. Hand tracks reuse sampled shapes. Update the reader and both models together. Furniture, props, camera work and branded exports belong to the website and are not part of this package.

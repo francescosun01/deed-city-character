@@ -1,6 +1,6 @@
-import {peauBase,lier} from './character-core.js';
+import {peauBase,lier,suiviRegard} from './character-core.js';
 import * as T from 'three';
-export const version='0.1.0-preview.9';
+export const version='0.1.0-preview.10';
 const types={Float32Array,Uint16Array,Int16Array};
 const bases=['homme','femme'];
 const fini=Number.isFinite;
@@ -69,7 +69,7 @@ export function creer(buffer,sexe){
   verifier(n%4===0&&n>0&&n<200000,'En-tête incorrect');
   const meta=JSON.parse(new TextDecoder().decode(new Uint8Array(buffer,4,n)));
   const {format,hz,nb,surfaces}=meta;
-  verifier(format===1&&bases.includes(sexe)&&meta.sexe===sexe&&nb===870&&hz===30,'Base incompatible');
+  verifier(format===1&&bases.includes(sexe)&&meta.sexe===sexe&&(nb===870||nb===1860)&&hz===30,'Base incompatible');
   function lire([offset,len,type]){
     verifier(Object.hasOwn(types,type)&&Number.isInteger(offset)&&offset>=0&&Number.isInteger(len)&&len>0,'Bloc incorrect');
     return new types[type](buffer,n+4+offset,len);
@@ -92,6 +92,7 @@ export function creer(buffer,sexe){
   const inverses=os.map((_,i)=>matrice().fromArray(inv,i*16));
   const repos=inverses.map(m=>m.clone().invert());
   const squelette=new T.Skeleton(os,inverses);
+  const regard=suiviRegard(T,sexe==='femme'),rigides=[],neutre=matrice();
   const formes=[],gestes=[],teintes={peau:[],iris:[],maillot:[]},proprietes=[],ajouts=new Set();
   const attribut=(v,k)=>new T.BufferAttribute(lire(v),k.startsWith('skin')?4:3);
   for(const s of surfaces){
@@ -126,7 +127,15 @@ export function creer(buffer,sexe){
       p.array=p.array.slice();
       formes.push({p,base:p.array.slice(),variantes:Object.entries(s.formes).map(([k,v])=>[k,lire(v)])});
     }
-    const doigts=s.doigts?.map(([i,v])=>[i,lire(v)]);
+    const doigts=s.doigts?[]:null;
+    if(doigts)for(const [i,v] of s.doigts){
+      const cle=Number.isInteger(v);
+      verifier(!cle||(nb===1860&&v>=0&&v<doigts.length),'Référence de main inconnue');
+      const positions=cle?doigts[v][1]:lire(v);
+      verifier(positions instanceof Int16Array&&positions.length===g.attributes.position.array.length,'Pose de main invalide');
+      doigts.push([i,positions]);
+    }
+    if(mat&&s.role!=='main')rigides.push(o);
     let dernier=-1;
     if(doigts){
       g.attributes.position.array=g.attributes.position.array.slice();
@@ -144,11 +153,13 @@ export function creer(buffer,sexe){
         let k=0;
         while(k+1<doigts.length&&doigts[k+1][0]<=i)k++;
         const a=doigts[k][1],suivant=doigts[k+1];
-        const b=suivant?.[0]===i+1?suivant[1]:a;
+        const dense=nb===1860;
+        const b=suivant&&(dense||suivant[0]===i+1)?suivant[1]:a;
+        const u=dense&&suivant?(i+f-doigts[k][0])/(suivant[0]-doigts[k][0]):f;
         if(dernier===k&&a===b)return;
         dernier=a===b?k:-1;
         const p=g.attributes.position;
-        for(let j=0;j<a.length;j++)p.array[j]=(a[j]+(b[j]-a[j])*f)*1e-5;
+        for(let j=0;j<a.length;j++)p.array[j]=(a[j]+(b[j]-a[j])*u)*1e-5;
         p.needsUpdate=true;g.computeVertexNormals();
       }
     });
@@ -176,7 +187,23 @@ export function creer(buffer,sexe){
       p.needsUpdate=true;
     }
   }
-  function animer(t,{deplacement=false}={}){
+  let instant=-1;
+  // Call after sampling the pose, with a world-space camera position.
+  // Never accumulate a correction when seeking or rendering twice.
+  function regarder(point){
+    if(ferme||instant<0||nb!==1860)return;
+    const t=instant;instant=-1;
+    if(!regard(t,point,centre.matrixWorld,neutre.multiplyMatrices(os[6].matrix,inverses[6])))return;
+    os[6].matrix.premultiply(regard.tete);
+    os[5].matrix.premultiply(regard.cou);
+    let n=0;
+    for(const o of rigides){
+      if(o.name==='iris'||o.name==='reflet')o.matrix.premultiply(regard.iris[n++>>1]);
+      o.matrix.premultiply(regard.tete);
+    }
+    centre.updateMatrixWorld(true);
+  }
+  function animer(t,{deplacement=false,cible=null}={}){
     verifier(!ferme&&fini(t),'Temps invalide');
     const x=((t*hz)%nb+nb)%nb,i=Math.floor(x),f=x-i;
     lireMatrice(centre.matrix,racine,i*16,16,f);
@@ -187,7 +214,7 @@ export function creer(buffer,sexe){
     }
     for(const fn of gestes)fn(i,f);
     centre.matrixWorldNeedsUpdate=true;
-    objet.updateMatrixWorld(true);
+    objet.updateWorldMatrix(true,true);instant=x/hz;if(cible)regarder(cible);
   }
   function ajouter({type,corps,modele}){
     verifier(!ferme&&corps===compatibilite,'Compatibilité de corps requise');
@@ -216,6 +243,6 @@ export function creer(buffer,sexe){
     objet.removeFromParent();squelette.dispose();
     for(const item of proprietes)item.dispose();
   }
-  animer(10.5);
-  return {objet,sexe,compatibilite,squelette,duree:nb/hz,animer,personnaliser,ajouter,liberer};
+  animer(nb===1860?14.58:10.5);
+  return {objet,sexe,compatibilite,squelette,duree:nb/hz,animer,regarder,personnaliser,ajouter,liberer};
 }

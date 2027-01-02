@@ -28,11 +28,11 @@ cible.append(rendu.domElement);
 const lumiere=new T.DirectionalLight(0xfff6eb,2.1);
 lumiere.position.set(-2,4,4);
 scene.add(lumiere,new T.HemisphereLight(0xfffaff,0xffeee0,1.9));
-let acteur,lecture=false,depart=0,t=10.5,angle=.16;
+let acteur,lecture=false,depart=0,t=14.58,angle=.16;
 function montrer(){
   if(!acteur)return;
-  acteur.animer(t);
   acteur.objet.rotation.y=angle;
+  acteur.animer(t,{cible:camera.position});
   rendu.render(scene,camera);
 }
 function redimensionner(){
@@ -48,7 +48,7 @@ function jouer(oui){
 }
 async function ouvrir(){
   jouer(false);modele.disabled=bouton.disabled=true;message.value='…';
-  acteur?.liberer();acteur=null;rendu.clear();t=10.5;
+  acteur?.liberer();acteur=null;rendu.clear();t=14.58;
   try{
     acteur=await charger(modele.value);
     scene.add(acteur.objet);redimensionner();

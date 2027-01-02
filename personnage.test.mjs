@@ -16,7 +16,7 @@ test('version et sélection limitée aux deux bases',async()=>{
 for(const sexe of ['homme','femme']){
   test(sexe+' • surfaces et boucle animée entière',()=>{
     const a=creer(ouvrir(sexe),sexe),sk=a.squelette;
-    assert.equal(sk.bones.length,29);assert.equal(a.duree,29);
+    assert.equal(sk.bones.length,29);assert.equal(a.duree,62);
     const parties=[];
     a.objet.traverse(o=>{if(o.isMesh){
       parties.push(o.name);
@@ -28,13 +28,13 @@ for(const sexe of ['homme','femme']){
     assert.deepEqual(parties,[...Array(sexe==='homme'?2:1).fill('coiffure'),'dents','sclerotique','iris','reflet','iris','reflet','sourcils','cils','corps','visage','maillot',...(sexe==='homme'?[]:['maillot']), 'main','main']);
     const lire=t=>{a.animer(t,{deplacement:true});sk.update();return sk.boneMatrices.slice()};
     const debut=lire(0);
-    for(let i=0;i<870;i++)assert.ok(lire((i+.5)/30).every(Number.isFinite));
-    assert.deepEqual(lire(29),debut);
-    assert.deepEqual(lire(-1),lire(28));
-    assert.notDeepEqual(lire(10.5),lire(4.5));
+    for(let i=0;i<a.duree*30;i++)assert.ok(lire((i+.5)/30).every(Number.isFinite));
+    assert.deepEqual(lire(a.duree),debut);
+    assert.deepEqual(lire(-1),lire(a.duree-1));
+    assert.notDeepEqual(lire(14.58),lire(4.5));
     const main=a.objet.getObjectByName('main').geometry.attributes.position;
-    const relache=main.array.slice();a.animer(18.5);assert.notDeepEqual(main.array,relache);
-    a.animer(10.5);
+    const relache=main.array.slice();a.animer(27.5);assert.notDeepEqual(main.array,relache);
+    a.animer(14.58);
     const dims=new T.Box3().setFromObject(a.objet,true).getSize(new T.Vector3());
     assert.ok(dims.y>1.65&&dims.y<1.90&&dims.x<.7&&dims.z<.5);
     a.liberer();assert.throws(()=>a.animer(0));a.liberer();
@@ -70,7 +70,7 @@ for(const sexe of ['homme','femme']){
     assert.ok(!base.visible);assert.equal(n.parent,tete);
     detacher();assert.ok(base.visible);
     a.personnaliser({hauteur:.94,nez:.9,machoire:.5});
-    for(let i=0;i<870;i++){
+    for(let i=0;i<a.duree*30;i++){
       a.animer(i/30,{deplacement:true});
       const attendu=new T.Matrix4().multiplyMatrices(tete.matrixWorld,base.matrix);
       for(const o of base.children)assert.ok(o.matrixWorld.equals(attendu));
@@ -119,3 +119,23 @@ test('liaison et shader communs aux deux personnages',()=>{
     a.liberer();
   }
 });
+
+for(const sexe of ['homme','femme']){
+  test(sexe+' • regard borné, réversible et sans dérive au retour en arrière',()=>{
+    const a=creer(ouvrir(sexe),sexe),g=new T.Vector3(-1,.98,2),d=new T.Vector3(1,.98,2);
+    const tete=()=>a.squelette.bones[6].matrix.elements.slice();
+    a.animer(6,{cible:g});const gauche=tete();
+    a.animer(6,{cible:d});assert.notDeepEqual(tete(),gauche);
+    a.animer(6);a.regarder(g);assert.deepEqual(tete(),gauche);
+    a.regarder(d);assert.deepEqual(tete(),gauche);
+    for(const t of [14.58,22.27,33.15,48.2,53.34,61.97]){
+      a.animer(t);const repos=tete();a.animer(t,{cible:g});
+      assert.deepEqual(tete(),repos);
+    }
+    const iris=a.objet.getObjectByName('iris');
+    a.animer(22.27,{cible:g});const premier=iris.matrix.elements.slice();
+    a.animer(22.27,{cible:d});assert.notDeepEqual(iris.matrix.elements,premier);
+    a.animer(6,{cible:g});assert.deepEqual(tete(),gauche);
+    a.liberer();
+  });
+}
