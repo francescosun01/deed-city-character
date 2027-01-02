@@ -56,3 +56,7 @@ The man rests his arm on the bench back while the woman keeps her hands on her t
 ## 0.1.0-preview.12
 
 Both adults raise their shoulders into the handstand and distribute the arm rotation while keeping their palms planted. They step closer to the bottle, bend their back knee and brace the free hand on the front thigh. They sprint over a longer distance, driving the knees and braking before the turn. The loop stays at 62 seconds.
+
+## 0.1.0-preview.13
+
+Both adults now load the pivot foot, lean into the run and extend the support knee before takeoff. The first four ground contacts build speed in both directions. The arms swing earlier, with the opposite knee. The route, top speed, braking and 62-second loop stay the same.
