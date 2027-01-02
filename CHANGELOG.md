@@ -48,3 +48,7 @@ Both characters shift their weight as they turn and walk, with softer steps and 
 ## 0.1.0-preview.10
 
 Both adults now share a 62-second loop with seated eye contact, a low reach, cursive handwriting, a run, a handstand and the return to the start. The inner edges of the swim trunks meet in the neutral stance. The female model rests one arm along the back of the seat and relaxes her fingers at rest. Pass a world-space camera position as cible to animer for bounded gaze during the seated pause and the sip. Hand tracks reuse sampled shapes. Update the reader and both models together. Furniture, props, camera work and branded exports belong to the website and are not part of this package.
+
+## 0.1.0-preview.11
+
+The man rests his arm on the bench back while the woman keeps her hands on her thighs. Both characters step towards the bottle before lifting it, accelerate and brake into the turn, vary the speed of the handwritten signature and shift their weight onto their palms before a cushioned handstand landing.
